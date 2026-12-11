@@ -33,7 +33,17 @@
 
   function directoryNotice() {
     const heading = document.querySelector('#app .directoryHeading');
-    if (!heading || heading.querySelector('[data-catalog-availability]')) return;
+    if (!heading) return;
+    const notice = heading.querySelector('[data-catalog-availability]');
+    const {schools, teachers} = state.catalogStats || {};
+    if (Number.isSafeInteger(schools) && Number.isSafeInteger(teachers) &&
+        !heading.querySelector('.searchCatalogCount')) {
+      const count = document.createElement('small');
+      count.className = 'searchCatalogCount';
+      count.textContent = `${schools.toLocaleString('ru')} школ · ${teachers.toLocaleString('ru')} учителей в базе`;
+      heading.insertBefore(count, notice);
+    }
+    if (notice) return;
     const status = document.createElement('p');
     status.dataset.catalogAvailability = '';
     status.className = 'muted';
@@ -158,6 +168,7 @@
       if (!result.error && result.data && version === bootstrapVersion && region === (preferredRegion() || '')) {
         catalogApplyBootstrap(result.data);
         if (currentRouteName() === 'regions') render();
+        else directoryNotice();
       }
     } catch {}
   };
